@@ -6,6 +6,13 @@
   <meta name="theme-color" content="#11141b">
   <meta name="description" content="Build and simulate digital logic circuits in your browser with LogicFlow.">
   <title>LogicFlow — Digital Circuit Simulator</title>
+  <script>
+    try {
+      document.documentElement.dataset.theme = localStorage.getItem('logicflow-theme') === 'light' ? 'light' : 'dark';
+    } catch {
+      document.documentElement.dataset.theme = 'dark';
+    }
+  </script>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -28,6 +35,7 @@
       <button class="button button-quiet" id="export-waveforms" title="Export probe waveforms as CSV">Wave CSV</button>
       <button class="button button-quiet" id="show-waveforms" hidden>Waveforms</button>
       <button class="button button-quiet" id="sound-button" aria-pressed="true" title="Toggle sound effects">♪ Sound</button>
+      <button class="button button-quiet" id="theme-button" aria-label="Switch to light theme" title="Switch to light theme">☼ <span>Light</span></button>
       <button class="button button-quiet" id="help-button">Help</button>
       <button class="button button-primary" id="truth-button">Truth table <kbd>Ctrl T</kbd></button>
       <input id="file-input" type="file" accept=".json,.lfc,application/json,text/plain" hidden>

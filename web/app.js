@@ -5,6 +5,8 @@
   'use strict';
 
   const $ = (selector) => document.querySelector(selector);
+  const themeColor = (name) => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
+  const isLightTheme = () => document.documentElement.dataset.theme === 'light';
   const canvas = $('#circuit-canvas');
   const ctx = canvas.getContext('2d');
   const waveformCanvas = $('#waveform-canvas');
@@ -462,12 +464,12 @@
     const height = canvas.height / ratio;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = '#181b22';
+    ctx.fillStyle = themeColor('canvas-bg');
     ctx.fillRect(0, 0, width, height);
     const gridSize = 20 * state.zoom;
     const offsetX = ((state.pan.x % gridSize) + gridSize) % gridSize;
     const offsetY = ((state.pan.y % gridSize) + gridSize) % gridSize;
-    ctx.fillStyle = '#343a46';
+    ctx.fillStyle = themeColor('canvas-grid');
     for (let x = offsetX; x < width; x += gridSize) {
       for (let y = offsetY; y < height; y += gridSize) {
         ctx.beginPath();
@@ -524,13 +526,15 @@
     const voltage = Number(wire.voltage || 0);
     const high = voltage > 2.5;
     const level = Math.max(0, Math.min(1, voltage / 5));
-    const color = selected ? '#ffcc40' : `rgb(${Math.round(70 + 10 * level)} ${Math.round(92 + 138 * level)} ${Math.round(84 + 36 * level)})`;
+    const color = selected ? themeColor('canvas-selection') : isLightTheme()
+      ? `rgb(${Math.round(88 - 56 * level)} ${Math.round(112 + 40 * level)} ${Math.round(98 - 20 * level)})`
+      : `rgb(${Math.round(70 + 10 * level)} ${Math.round(92 + 138 * level)} ${Math.round(84 + 36 * level)})`;
     drawPolyline(wirePoints(wire), color, selected ? 4.5 : 3, !selected && high ? 4 : 0);
     const points = wirePoints(wire);
     if (points) {
       ctx.beginPath();
       ctx.arc(points[0].x, points[0].y, 4.5, 0, Math.PI * 2);
-      ctx.fillStyle = high ? '#50e678' : '#788291';
+      ctx.fillStyle = high ? '#50e678' : themeColor('canvas-pin');
       ctx.fill();
       if (wire.probe) {
         const middle = pathMiddle(points);
@@ -540,9 +544,9 @@
         drawPolyline([middle, marker], color, 1.5);
         ctx.beginPath();
         ctx.arc(marker.x, marker.y, 12, 0, Math.PI * 2);
-        ctx.fillStyle = '#181b22';
+        ctx.fillStyle = themeColor('canvas-bg');
         ctx.fill();
-        ctx.strokeStyle = selected ? '#ffcc40' : color;
+        ctx.strokeStyle = selected ? themeColor('canvas-selection') : color;
         ctx.lineWidth = 2;
         ctx.stroke();
         const probeSprite = sprites.get('probe');
@@ -585,25 +589,27 @@
       ctx.strokeRect(part.x - 6, part.y - 6, width + 12, h + 12);
     }
     if (image && image.complete && image.naturalWidth) {
-      const tint = layout.tinted ? (isSelected ? '#ffcc40' : hovered ? '#ffffff' : '#d6dee8') : null;
+      const tint = layout.tinted ? (isSelected ? themeColor('canvas-selection') :
+        hovered ? themeColor('canvas-hover') : themeColor('canvas-sprite')) : null;
       ctx.drawImage(tint ? getTintedSprite(image, tint) : image, part.x, part.y, width, h);
     }
-    drawCanvasText(part.name, part.x + width / 2, part.y - 10, 13, isSelected ? '#ffcc40' : '#969eab');
+    drawCanvasText(part.name, part.x + width / 2, part.y - 10, 13,
+      isSelected ? themeColor('canvas-selection') : themeColor('canvas-label'));
 
     if (part.type === 'SWITCH') {
-      drawCanvasText(part.value ? '1' : '0', part.x + 18, part.y + h / 2 - 1, 20, part.value ? '#ffffff' : '#5a5a5a');
+      drawCanvasText(part.value ? '1' : '0', part.x + 18, part.y + h / 2 - 1, 20, part.value ? '#ffffff' : themeColor('canvas-label'));
     } else if (part.type === 'CLOCK' || part.type === 'DC' || part.type === 'SINE') {
       const value = part.type === 'DC'
         ? desktopValue(part.parameters.level, 'V')
         : desktopValue(part.parameters.frequency, 'Hz');
-      drawCanvasText(value, part.x + width * .62, part.y + h * .42, 12, '#969eab', 'left');
-      drawCanvasText(desktopValue(part.outputVoltage, 'V'), part.x + width * .62, part.y + h * .42 + 16, 11, '#78c8ff', 'left');
+      drawCanvasText(value, part.x + width * .62, part.y + h * .42, 12, themeColor('canvas-label'), 'left');
+      drawCanvasText(desktopValue(part.outputVoltage, 'V'), part.x + width * .62, part.y + h * .42 + 16, 11, themeColor('canvas-value'), 'left');
     } else if (part.type === 'DIVIDER' || part.type === 'RC') {
       const values = part.type === 'RC'
         ? `${desktopValue(part.parameters.resistance, 'Ω')}  ${desktopValue(part.parameters.capacitance, 'F')}   RC ${desktopValue(part.parameters.resistance * part.parameters.capacitance, 's')}`
         : `R1 ${desktopValue(part.parameters.r1, 'Ω')}   R2 ${desktopValue(part.parameters.r2, 'Ω')}`;
-      drawCanvasText(values, part.x + width / 2, part.y + h + 12, 11, '#969eab');
-      drawCanvasText(desktopValue(part.outputVoltage, 'V'), part.x + width - 34, part.y - 2, 11, '#78c8ff', 'left');
+      drawCanvasText(values, part.x + width / 2, part.y + h + 12, 11, themeColor('canvas-label'));
+      drawCanvasText(desktopValue(part.outputVoltage, 'V'), part.x + width - 34, part.y - 2, 11, themeColor('canvas-value'), 'left');
     } else if (part.type === 'LED') {
       const center = { x: part.x + width - h / 2, y: part.y + h / 2 };
       if (part.signal) {
@@ -612,7 +618,7 @@
         ctx.fillStyle = 'rgba(80,230,120,.18)';
         ctx.fill();
       }
-      drawCanvasText(desktopValue(inputVoltage(part, 0), 'V'), center.x, part.y + h + 10, 11, '#78c8ff');
+      drawCanvasText(desktopValue(inputVoltage(part, 0), 'V'), center.x, part.y + h + 10, 11, themeColor('canvas-value'));
     }
 
     for (let pin = 0; pin < info.inputs; pin++) drawPin(part, pin, false);
@@ -1051,7 +1057,7 @@
     const width = rect.width;
     const height = rect.height;
     waveformCtx.clearRect(0, 0, width, height);
-    waveformCtx.fillStyle = '#11141b';
+    waveformCtx.fillStyle = themeColor('wave-bg');
     waveformCtx.fillRect(0, 0, width, height);
     const left = 37;
     const right = width - 8;
@@ -1068,20 +1074,20 @@
     waveformCtx.textBaseline = 'middle';
     for (let tick = 0; tick <= 4; tick++) {
       const y = top + (bottom - top) * tick / 4;
-      waveformCtx.strokeStyle = '#28303c';
+      waveformCtx.strokeStyle = themeColor('wave-grid');
       waveformCtx.lineWidth = 1;
       waveformCtx.beginPath(); waveformCtx.moveTo(left, y); waveformCtx.lineTo(right, y); waveformCtx.stroke();
       const value = maxVoltage - range * tick / 4;
-      waveformCtx.fillStyle = '#758094';
+      waveformCtx.fillStyle = themeColor('wave-label');
       waveformCtx.fillText(`${value.toPrecision(2)} V`, left - 6, y);
     }
     waveformCtx.textAlign = 'center';
     waveformCtx.textBaseline = 'top';
     for (let tick = 0; tick <= 4; tick++) {
       const x = left + (right - left) * tick / 4;
-      waveformCtx.strokeStyle = '#202733';
+      waveformCtx.strokeStyle = themeColor('wave-grid');
       waveformCtx.beginPath(); waveformCtx.moveTo(x, top); waveformCtx.lineTo(x, bottom); waveformCtx.stroke();
-      waveformCtx.fillStyle = '#758094';
+      waveformCtx.fillStyle = themeColor('wave-label');
       waveformCtx.fillText(`${(minTime + windowSeconds * tick / 4).toFixed(windowSeconds < 1 ? 3 : 1)}s`, x, bottom + 5);
     }
     probes.forEach((wire, index) => {
@@ -1863,6 +1869,26 @@
     $('#sound-button').textContent = state.soundOn ? '♪ Sound' : '♪ Muted';
     $('#sound-button').setAttribute('aria-pressed', String(state.soundOn));
     if (state.soundOn) playSound('click');
+  });
+  const themeButton = $('#theme-button');
+  const updateThemeButton = () => {
+    const light = isLightTheme();
+    themeButton.innerHTML = light ? '☾ <span>Dark</span>' : '☼ <span>Light</span>';
+    themeButton.setAttribute('aria-label', `Switch to ${light ? 'dark' : 'light'} theme`);
+    themeButton.title = `Switch to ${light ? 'dark' : 'light'} theme`;
+    document.querySelector('meta[name="theme-color"]').content = light ? '#ffffff' : '#11141b';
+  };
+  updateThemeButton();
+  themeButton.addEventListener('click', () => {
+    document.documentElement.dataset.theme = isLightTheme() ? 'dark' : 'light';
+    updateThemeButton();
+    draw();
+    renderWaveforms();
+    try {
+      localStorage.setItem('logicflow-theme', document.documentElement.dataset.theme);
+    } catch {
+      toast('Theme changed, but this browser blocked saving the preference', true);
+    }
   });
   $('#open-button').addEventListener('click', () => {
     if (confirmReplace()) $('#file-input').click();

@@ -18,7 +18,7 @@ put probes on wires to plot their voltage over time, and open the truth table of
 The `web/` folder contains a browser-based circuit editor deployed on Vercel. It supports switches,
 clocks, DC and sine sources, all seven logic gates, voltage dividers, RC filters, LEDs, analog
 simulation, probes and live waveform plots, truth tables, CSV exports, undo/redo, speed control,
-sound effects, and the desktop app's `.lfc` circuit format. Open desktop `.lfc` examples or browser
+sound effects, a persistent user-selectable light/dark theme, and the desktop app's `.lfc` circuit format. Open desktop `.lfc` examples or browser
 `.json` exports; Save downloads an `.lfc` file. The browser interface is a web reimplementation of
 the desktop GUI and simulator, not the native SFML/TGUI executable.
 The browser editor now uses the same component sprites and DejaVu Sans font files as the desktop
