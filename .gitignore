@@ -4,3 +4,4 @@ LogicFlow.exe
 *.o
 *.obj
 build/
+*.csv
