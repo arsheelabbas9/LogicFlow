@@ -22,8 +22,13 @@
       <button class="button button-quiet" id="undo-button" title="Undo (Ctrl+Z)" disabled>↶ <span>Undo</span></button>
       <button class="button button-quiet" id="redo-button" title="Redo (Ctrl+Y)" disabled>↷ <span>Redo</span></button>
       <span class="toolbar-divider"></span>
+      <button class="button button-quiet" id="new-button" title="New circuit (Ctrl+N)">New</button>
       <button class="button button-quiet" id="open-button">Open</button>
-      <button class="button button-quiet" id="save-button">Export</button>
+      <button class="button button-quiet" id="save-button" title="Save circuit (.lfc, Ctrl+S)">Save</button>
+      <button class="button button-quiet" id="export-waveforms" title="Export probe waveforms as CSV">Wave CSV</button>
+      <button class="button button-quiet" id="show-waveforms" hidden>Waveforms</button>
+      <button class="button button-quiet" id="sound-button" aria-pressed="true" title="Toggle sound effects">♪ Sound</button>
+      <button class="button button-quiet" id="help-button">Help</button>
       <button class="button button-primary" id="truth-button">Truth table <kbd>Ctrl T</kbd></button>
       <input id="file-input" type="file" accept=".json,.lfc,application/json,text/plain" hidden>
     </nav>
@@ -45,6 +50,9 @@
           <option value="half-adder">Half adder</option>
           <option value="full-adder">Full adder</option>
           <option value="multiplexer">2-to-1 multiplexer</option>
+          <option value="voltage-divider">Voltage divider</option>
+          <option value="clock-rc">Clock + RC filter</option>
+          <option value="sine-lowpass">Sine low-pass</option>
         </select>
         <button class="button button-full button-quiet" id="clear-button">＋ New empty circuit</button>
       </div>
@@ -55,8 +63,10 @@
         <div class="tool-group">
           <button class="icon-button active" id="select-tool" title="Select and move parts (V)" aria-label="Select tool">↖</button>
           <button class="icon-button" id="wire-tool" title="Connect pins (W)" aria-label="Wire tool">⌁</button>
+          <button class="icon-button" id="probe-tool" title="Add or select a probe (P)" aria-label="Probe tool">◉</button>
           <button class="icon-button" id="delete-tool" title="Delete parts and wires (Del)" aria-label="Delete tool">⌫</button>
         </div>
+        <button class="icon-button inspector-toggle" id="inspector-button" title="Show properties" aria-label="Show properties">☷</button>
         <span class="toolbar-divider"></span>
         <button class="button button-quiet" id="fit-button" title="Fit circuit to view">Fit view</button>
         <div class="canvas-status" id="canvas-status">Select a part to inspect it</div>
@@ -75,6 +85,22 @@
         </div>
         <div class="canvas-legend"><span><i class="legend-low"></i> LOW</span><span><i class="legend-high"></i> HIGH</span></div>
       </div>
+      <section class="waveform-panel" id="waveform-panel" hidden aria-label="Probe waveforms">
+        <div class="waveform-toolbar">
+          <div class="waveform-title"><span class="eyebrow">LIVE SIGNALS</span><strong>Waveforms</strong><span class="probe-count" id="probe-count">0 / 6</span></div>
+          <div class="waveform-actions">
+            <label for="wave-window">Window</label>
+            <select id="wave-window" aria-label="Waveform time window">
+              <option value="0.01">10 ms</option><option value="0.1">100 ms</option><option value="1">1 s</option>
+              <option value="2">2 s</option><option value="5" selected>5 s</option><option value="10">10 s</option>
+            </select>
+            <button class="button button-quiet" id="clear-waveforms">Clear</button>
+            <button class="icon-button" id="close-waveforms" title="Hide waveforms">×</button>
+          </div>
+        </div>
+        <div class="waveform-chart-wrap"><canvas id="waveform-canvas" aria-label="Live probe voltage chart"></canvas></div>
+        <div class="waveform-legend" id="waveform-legend"></div>
+      </section>
       <footer class="simulation-bar">
         <div class="simulation-controls">
           <button class="button button-run" id="run-button">▶ <span>Run</span></button>
@@ -83,6 +109,10 @@
           <span class="toolbar-divider"></span>
           <span class="sim-label">SIM TIME</span>
           <strong id="sim-time">0.000 s</strong>
+          <span class="toolbar-divider"></span>
+          <label class="sim-label" for="speed-slider">SPEED</label>
+          <input id="speed-slider" type="range" min="0" max="100" value="60" aria-label="Simulation speed">
+          <strong id="speed-value">×1.00</strong>
         </div>
         <div class="sim-hint" id="sim-hint">Click a switch to change its input</div>
         <div class="sim-indicator"><i></i><span id="sim-state">READY</span></div>
@@ -110,6 +140,19 @@
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog id="help-dialog" class="truth-dialog">
+    <div class="dialog-heading">
+      <div><span class="eyebrow">LOGICFLOW GUIDE</span><h2>How to use LogicFlow</h2><p>Build, simulate, and inspect digital and analog circuits.</p></div>
+      <button class="icon-button" id="close-help" aria-label="Close help">×</button>
+    </div>
+    <div class="help-content">
+      <h3>Build and connect</h3><p>Click a component in the palette, then click the canvas to place it. Drag parts to move them. Drag an output pin to an input pin to connect; inputs accept one wire. Feedback loops are not supported.</p>
+      <h3>Simulation</h3><p>Click switches to toggle them. Use Run/Pause, Step, Reset, or the speed slider. Clocks, voltage sources, dividers, and RC filters simulate with time-dependent analog voltages.</p>
+      <h3>Probes and waveforms</h3><p>Choose the probe tool and click a wire, or select a wire and add a probe in Properties. Up to six probes can be plotted; choose the time window or export waveform CSV.</p>
+      <h3>Files and shortcuts</h3><p>Open desktop .lfc circuits or browser .json files; Save exports an .lfc circuit. Ctrl+N new, Ctrl+O open, Ctrl+S save, Ctrl+Z undo, Ctrl+Y redo, Ctrl+T truth table, W wire tool, P probe tool, F fit view, Space run/pause, . step, R reset.</p>
+      <p class="help-credit">LogicFlow · Digital logic and analog signal simulator</p>
+    </div>
+  </dialog>
   <dialog id="truth-dialog" class="truth-dialog">
     <div class="dialog-heading">
       <div><span class="eyebrow">SIMULATION OUTPUT</span><h2>Truth table</h2><p id="truth-description">All input combinations for this circuit.</p></div>

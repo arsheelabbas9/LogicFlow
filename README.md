@@ -15,11 +15,14 @@ put probes on wires to plot their voltage over time, and open the truth table of
 
 ## Browser version
 
-The `web/` folder contains a browser-based digital logic editor. It supports switches, LEDs, seven
-logic gates, live simulation, undo/redo, example circuits, truth tables, CSV export, and opening or
-exporting circuit files. It can open the desktop app's `.lfc` digital examples. The browser version
-is a lightweight web implementation; analog parts, probes, and waveform plots remain available only
-in the native desktop application.
+The `web/` folder contains a browser-based circuit editor deployed on Vercel. It supports switches,
+clocks, DC and sine sources, all seven logic gates, voltage dividers, RC filters, LEDs, analog
+simulation, probes and live waveform plots, truth tables, CSV exports, undo/redo, speed control,
+sound effects, and the desktop app's `.lfc` circuit format. Open desktop `.lfc` examples or browser
+`.json` exports; Save downloads an `.lfc` file. The browser interface is a web reimplementation of
+the desktop GUI and simulator, not the native SFML/TGUI executable.
+
+Live site: <https://logicflow-ten.vercel.app/>
 
 To run it locally, serve this repository with any static file server and open the site root configured
 to use `web/` as its output directory. For example, with Vercel CLI:
