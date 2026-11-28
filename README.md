@@ -13,6 +13,25 @@ Build circuits by dragging parts onto a canvas and drawing wires between their p
 The circuit runs live: click a switch and watch the signal travel along glowing wires to the LEDs,
 put probes on wires to plot their voltage over time, and open the truth table of any circuit.
 
+## Browser version
+
+The `web/` folder contains a browser-based digital logic editor. It supports switches, LEDs, seven
+logic gates, live simulation, undo/redo, example circuits, truth tables, CSV export, and opening or
+exporting circuit files. It can open the desktop app's `.lfc` digital examples. The browser version
+is a lightweight web implementation; analog parts, probes, and waveform plots remain available only
+in the native desktop application.
+
+To run it locally, serve this repository with any static file server and open the site root configured
+to use `web/` as its output directory. For example, with Vercel CLI:
+
+```
+npm install --global vercel
+vercel
+```
+
+The included `vercel.json` publishes the static files in `web/`. To deploy a production version, run
+`vercel --prod` from the repository root.
+
 ## Install and run (macOS)
 
 ```

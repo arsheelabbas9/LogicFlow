@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11141b">
+  <meta name="description" content="Build and simulate digital logic circuits in your browser with LogicFlow.">
+  <title>LogicFlow — Digital Circuit Simulator</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="LogicFlow home">
+      <span class="brand-mark" aria-hidden="true">L</span>
+      <span>Logic<span class="brand-accent">Flow</span><small>WEB SIMULATOR</small></span>
+    </a>
+    <div class="document-name">
+      <span class="live-dot"></span>
+      <input id="circuit-name" aria-label="Circuit name" value="Half Adder">
+    </div>
+    <nav class="top-actions" aria-label="Circuit actions">
+      <button class="button button-quiet" id="undo-button" title="Undo (Ctrl+Z)" disabled>↶ <span>Undo</span></button>
+      <button class="button button-quiet" id="redo-button" title="Redo (Ctrl+Y)" disabled>↷ <span>Redo</span></button>
+      <span class="toolbar-divider"></span>
+      <button class="button button-quiet" id="open-button">Open</button>
+      <button class="button button-quiet" id="save-button">Export</button>
+      <button class="button button-primary" id="truth-button">Truth table <kbd>Ctrl T</kbd></button>
+      <input id="file-input" type="file" accept=".json,.lfc,application/json,text/plain" hidden>
+    </nav>
+  </header>
+
+  <main class="workspace">
+    <aside class="left-panel">
+      <div class="panel-heading">
+        <div><span class="eyebrow">BUILD</span><h1>Components</h1></div>
+        <span class="count-pill" id="part-count">0</span>
+      </div>
+      <p class="panel-hint">Click a part, then click the canvas to place it.</p>
+      <div class="component-groups" id="palette"></div>
+      <div class="panel-bottom">
+        <span class="eyebrow">STARTER CIRCUITS</span>
+        <label class="sr-only" for="example-select">Load example circuit</label>
+        <select id="example-select">
+          <option value="">Load an example…</option>
+          <option value="half-adder">Half adder</option>
+          <option value="full-adder">Full adder</option>
+          <option value="multiplexer">2-to-1 multiplexer</option>
+        </select>
+        <button class="button button-full button-quiet" id="clear-button">＋ New empty circuit</button>
+      </div>
+    </aside>
+
+    <section class="center-panel" aria-label="Circuit workspace">
+      <div class="canvas-toolbar">
+        <div class="tool-group">
+          <button class="icon-button active" id="select-tool" title="Select and move parts (V)" aria-label="Select tool">↖</button>
+          <button class="icon-button" id="wire-tool" title="Connect pins (W)" aria-label="Wire tool">⌁</button>
+          <button class="icon-button" id="delete-tool" title="Delete parts and wires (Del)" aria-label="Delete tool">⌫</button>
+        </div>
+        <span class="toolbar-divider"></span>
+        <button class="button button-quiet" id="fit-button" title="Fit circuit to view">Fit view</button>
+        <div class="canvas-status" id="canvas-status">Select a part to inspect it</div>
+        <div class="zoom-controls">
+          <button class="icon-button" id="zoom-out" title="Zoom out">−</button>
+          <span id="zoom-level">100%</span>
+          <button class="icon-button" id="zoom-in" title="Zoom in">＋</button>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="circuit-canvas" aria-label="Circuit canvas. Click parts to select, drag to move, or use the wire tool to connect pins."></canvas>
+        <div class="canvas-empty" id="canvas-empty" hidden>
+          <span class="empty-icon">⌁</span>
+          <strong>Your canvas is ready</strong>
+          <span>Choose a component on the left, then click anywhere to place it.</span>
+        </div>
+        <div class="canvas-legend"><span><i class="legend-low"></i> LOW</span><span><i class="legend-high"></i> HIGH</span></div>
+      </div>
+      <footer class="simulation-bar">
+        <div class="simulation-controls">
+          <button class="button button-run" id="run-button">▶ <span>Run</span></button>
+          <button class="icon-button" id="step-button" title="Step once">▸|</button>
+          <button class="icon-button" id="reset-button" title="Reset simulation">↻</button>
+          <span class="toolbar-divider"></span>
+          <span class="sim-label">SIM TIME</span>
+          <strong id="sim-time">0.000 s</strong>
+        </div>
+        <div class="sim-hint" id="sim-hint">Click a switch to change its input</div>
+        <div class="sim-indicator"><i></i><span id="sim-state">READY</span></div>
+      </footer>
+    </section>
+
+    <aside class="right-panel">
+      <div class="panel-heading">
+        <div><span class="eyebrow">INSPECT</span><h2>Properties</h2></div>
+        <button class="icon-button" id="close-inspector" title="Deselect">×</button>
+      </div>
+      <div id="properties" class="properties-content"></div>
+      <div class="inspector-divider"></div>
+      <div class="panel-heading compact-heading">
+        <div><span class="eyebrow">CIRCUIT</span><h2>Overview</h2></div>
+      </div>
+      <div class="overview-grid">
+        <div class="overview-card"><span>PARTS</span><strong id="overview-parts">0</strong></div>
+        <div class="overview-card"><span>CONNECTIONS</span><strong id="overview-wires">0</strong></div>
+        <div class="overview-card"><span>INPUTS</span><strong id="overview-inputs">0</strong></div>
+        <div class="overview-card"><span>OUTPUTS</span><strong id="overview-outputs">0</strong></div>
+      </div>
+      <div class="tip-card"><span class="tip-icon">✦</span><div><strong>Quick tip</strong><p>Wire an output pin to an input pin. Press <kbd>W</kbd> for the wire tool, or drag directly between pins.</p></div></div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog id="truth-dialog" class="truth-dialog">
+    <div class="dialog-heading">
+      <div><span class="eyebrow">SIMULATION OUTPUT</span><h2>Truth table</h2><p id="truth-description">All input combinations for this circuit.</p></div>
+      <button class="icon-button" id="close-truth" aria-label="Close truth table">×</button>
+    </div>
+    <div class="truth-table-wrap" id="truth-table"></div>
+    <div class="dialog-footer"><span id="truth-count">0 combinations</span><button class="button button-quiet" id="export-csv">Download CSV</button></div>
+  </dialog>
+
+  <script src="./app.js"></script>
+</body>
+</html>
