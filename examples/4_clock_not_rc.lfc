@@ -1,0 +1,15 @@
+LOGICFLOW 2
+# Proposal 1.7: a clock into a NOT gate into an RC filter, the output is delayed and rounded
+# RC = 100k x 5u = 0.5 s, so the curve is easy to watch at normal speed
+NAME ClockNotRC
+PART CLOCK CLK 60 80 0.5 5 0
+PART NOT Inv 220 120
+PART RC Filter 440 140 100000 5e-06
+PART LED Lamp 680 162
+WIRE CLK Inv 0
+WIRE Inv Filter 0
+WIRE Filter Lamp 0
+PROBE CLK Inv 0
+PROBE Inv Filter 0
+PROBE Filter Lamp 0
+END

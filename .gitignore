@@ -1,0 +1,6 @@
+LogicFlow.exe
+*.dll
+*.a
+*.o
+*.obj
+build/

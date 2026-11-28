@@ -1,0 +1,11 @@
+LOGICFLOW 2
+# A 1 Hz sine into a low-pass RC filter (RC = 0.5 s): the output is smaller and later than the input
+NAME SineLowPass
+PART SINE Wave 60 80 1 2.5 2.5
+PART RC Filter 240 100 100000 5e-06
+PART LED Lamp 480 122
+WIRE Wave Filter 0
+WIRE Filter Lamp 0
+PROBE Wave Filter 0
+PROBE Filter Lamp 0
+END

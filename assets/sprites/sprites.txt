@@ -1,0 +1,18 @@
+# key file width height tint inputs(x,y;x,y) output(x,y) -- texture pixels, world = texture / 2
+gate_and gate_and.png 282 166 1 0.0,43.3;0.0,123.7 282.0,83.3
+gate_nand gate_nand.png 322 166 1 0.0,43.3;0.0,123.7 322.0,83.5
+gate_not gate_not.png 283 166 1 0.0,83.3 283.0,83.3
+gate_or gate_or.png 282 167 1 0.0,43.1;0.0,123.9 282.0,83.7
+gate_nor gate_nor.png 322 167 1 0.0,43.3;0.0,123.9 322.0,83.5
+gate_xor gate_xor.png 282 167 1 0.0,43.4;0.0,123.9 282.0,83.5
+gate_xnor gate_xnor.png 322 167 1 0.0,43.2;0.0,123.8 322.0,83.5
+divider divider.png 291 332 1 0.0,33.5 291.0,33.5
+rc_filter rc_filter.png 291 233 1 0.0,33.5 291.0,33.5
+src_dc src_dc.png 122 204 1 - 122.0,7.0
+src_sine src_sine.png 122 204 1 - 122.0,7.0
+src_square src_square.png 122 204 1 - 122.0,7.0
+probe probe.png 47 47 1 - -
+switch_off switch_off.png 102 72 0 - 102.0,36.0
+switch_on switch_on.png 102 72 0 - 102.0,36.0
+led_off led_off.png 86 56 0 0.0,28.0 -
+led_on led_on.png 86 56 0 0.0,28.0 -
