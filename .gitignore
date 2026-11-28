@@ -5,3 +5,5 @@ LogicFlow.exe
 *.obj
 build/
 *.csv
+.vercel
+.env*
