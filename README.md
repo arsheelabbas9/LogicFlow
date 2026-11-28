@@ -21,6 +21,9 @@ simulation, probes and live waveform plots, truth tables, CSV exports, undo/redo
 sound effects, and the desktop app's `.lfc` circuit format. Open desktop `.lfc` examples or browser
 `.json` exports; Save downloads an `.lfc` file. The browser interface is a web reimplementation of
 the desktop GUI and simulator, not the native SFML/TGUI executable.
+The browser editor now uses the same component sprites and DejaVu Sans font files as the desktop
+build, served locally with the app (no Google Fonts dependency). Image/font license notices are in
+`web/assets/licenses/`; asset credits are listed in `CREDITS.md`.
 
 Live site: <https://logicflow-ten.vercel.app/>
 

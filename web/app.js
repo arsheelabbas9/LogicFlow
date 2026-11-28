@@ -26,6 +26,44 @@
     RC: { label: 'RC low-pass', glyph: 'RC', group: 'ANALOG', inputs: 1, output: true, description: 'First-order RC low-pass filter' },
     LED: { label: 'LED', glyph: '●', group: 'OUTPUTS', inputs: 1, output: false, description: 'Lights above 2.5 V' }
   };
+  const SPRITE_LAYOUT = {
+    SWITCH: { size: [51, 36], output: [51, 18], tinted: false },
+    CLOCK: { size: [61, 102], output: [61, 3.5], tinted: true },
+    DC: { size: [61, 102], output: [61, 3.5], tinted: true },
+    SINE: { size: [61, 102], output: [61, 3.5], tinted: true },
+    AND: { size: [141, 83], inputs: [[0, 21.65], [0, 61.85]], output: [141, 41.65], tinted: true },
+    NAND: { size: [161, 83], inputs: [[0, 21.65], [0, 61.85]], output: [161, 41.75], tinted: true },
+    NOT: { size: [141.5, 83], inputs: [[0, 41.65]], output: [141.5, 41.65], tinted: true },
+    OR: { size: [141, 83.5], inputs: [[0, 21.55], [0, 61.95]], output: [141, 41.85], tinted: true },
+    NOR: { size: [161, 83.5], inputs: [[0, 21.65], [0, 61.95]], output: [161, 41.75], tinted: true },
+    XOR: { size: [141, 83.5], inputs: [[0, 21.7], [0, 61.95]], output: [141, 41.75], tinted: true },
+    XNOR: { size: [161, 83.5], inputs: [[0, 21.6], [0, 61.9]], output: [161, 41.75], tinted: true },
+    DIVIDER: { size: [145.5, 166], inputs: [[0, 16.75]], output: [145.5, 16.75], tinted: true },
+    RC: { size: [145.5, 116.5], inputs: [[0, 16.75]], output: [145.5, 16.75], tinted: true },
+    LED: { size: [43, 28], inputs: [[0, 14]], tinted: false }
+  };
+  const SPRITE_KEYS = ['gate_and', 'gate_nand', 'gate_not', 'gate_or', 'gate_nor', 'gate_xor', 'gate_xnor',
+    'divider', 'rc_filter', 'src_dc', 'src_sine', 'src_square', 'switch_off', 'switch_on', 'led_off', 'led_on', 'probe'];
+  const sprites = new Map();
+  const tintedSprites = new WeakMap();
+  for (const key of SPRITE_KEYS) {
+    const image = new Image();
+    image.src = `./assets/sprites/${key}.png`;
+    image.addEventListener('load', draw);
+    sprites.set(key, image);
+  }
+  const spriteKey = (part) => {
+    if (part.type === 'SWITCH') return part.value ? 'switch_on' : 'switch_off';
+    if (part.type === 'LED') return part.signal ? 'led_on' : 'led_off';
+    if (part.type === 'CLOCK') return 'src_square';
+    if (part.type === 'DC') return 'src_dc';
+    if (part.type === 'SINE') return 'src_sine';
+    if (part.type === 'DIVIDER') return 'divider';
+    if (part.type === 'RC') return 'rc_filter';
+    return `gate_${part.type.toLowerCase()}`;
+  };
+  const partWidth = (part) => SPRITE_LAYOUT[part.type].size[0];
+  const partHeight = (part) => SPRITE_LAYOUT[part.type].size[1];
   const GROUPS = ['INPUTS', 'GATES', 'ANALOG', 'OUTPUTS'];
   const state = {
     name: 'Half Adder',
@@ -69,12 +107,11 @@
   const partById = (id) => state.parts.find((part) => part.id === id);
   const inputParts = () => state.parts.filter((part) => part.type === 'SWITCH');
   const outputParts = () => state.parts.filter((part) => part.type === 'LED');
-  const partHeight = (part) => Math.max(64, TYPES[part.type].inputs * 20 + 42);
-  const inputY = (part, pin) => part.y + partHeight(part) / 2 + (pin - (TYPES[part.type].inputs - 1) / 2) * 22;
-  const pinPosition = (part, pin) => ({
-    x: TYPES[part.type].output ? part.x + 126 : part.x,
-    y: TYPES[part.type].output ? part.y + partHeight(part) / 2 : inputY(part, pin)
-  });
+  const pinPosition = (part, pin) => {
+    const point = pin === TYPES[part.type].inputs && SPRITE_LAYOUT[part.type].output
+      ? SPRITE_LAYOUT[part.type].output : SPRITE_LAYOUT[part.type].inputs[pin];
+    return { x: part.x + (point ? point[0] : 0), y: part.y + (point ? point[1] : 0) };
+  };
   const makePart = (type, x, y, name) => {
     const prefix = TYPES[type].label.replace(/[^A-Za-z0-9]/g, '') || type;
     const baseName = name || prefix;
@@ -230,7 +267,8 @@
       const entries = Object.entries(TYPES).filter(([, info]) => info.group === group);
       return `<div class="group-title">${group}</div>${entries.map(([type, info]) =>
         `<button class="component-button${state.pendingType === type ? ' active' : ''}" data-type="${type}" title="${info.description}">
-          <span class="part-glyph">${info.glyph}</span><span class="component-copy"><strong>${info.label}</strong><small>${info.description}</small></span>
+          <img class="part-sprite" src="./assets/sprites/${spriteKey({ type, value: false, signal: false })}.png" alt="" aria-hidden="true">
+          <span class="component-copy"><strong>${info.label}</strong><small>${info.description}</small></span>
         </button>`
       ).join('')}`;
     }).join('');
@@ -305,7 +343,7 @@
     }
     const info = TYPES[part.type];
     const signalText = part.signal ? 'HIGH · 1' : 'LOW · 0';
-    host.innerHTML = `<div class="property-type"><span class="part-glyph">${info.glyph}</span><span><strong>${info.label}</strong><small>${part.id.toUpperCase()}</small></span></div>
+    host.innerHTML = `<div class="property-type"><img class="part-sprite" src="./assets/sprites/${spriteKey(part)}.png" alt="" aria-hidden="true"><span><strong>${info.label}</strong><small>${part.id.toUpperCase()}</small></span></div>
       <label class="field-label" for="part-name">Name</label>
       <input class="property-input" id="part-name" maxlength="16" value="${escapeHtml(part.name)}">
       ${part.type === 'SWITCH' ? `<div class="property-actions"><span class="field-label">Input state</span><button class="button button-quiet" id="toggle-switch">${part.value ? '●  HIGH' : '○  LOW'}</button></div>` : ''}
@@ -424,12 +462,12 @@
     const height = canvas.height / ratio;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = '#11141b';
+    ctx.fillStyle = '#181b22';
     ctx.fillRect(0, 0, width, height);
     const gridSize = 20 * state.zoom;
     const offsetX = ((state.pan.x % gridSize) + gridSize) % gridSize;
     const offsetY = ((state.pan.y % gridSize) + gridSize) % gridSize;
-    ctx.fillStyle = '#313744';
+    ctx.fillStyle = '#343a46';
     for (let x = offsetX; x < width; x += gridSize) {
       for (let y = offsetY; y < height; y += gridSize) {
         ctx.beginPath();
@@ -450,9 +488,20 @@
     const to = partById(wire.to);
     if (!from || !to) return null;
     const start = pinPosition(from, TYPES[from.type].inputs);
-    const end = pinPosition(to, wire.pin);
-    const midX = Math.round((start.x + end.x) / 2 / 10) * 10;
-    return [start, { x: midX, y: start.y }, { x: midX, y: end.y }, end];
+    const end = wire.previewEnd || pinPosition(to, wire.pin);
+    return routePoints(start, end);
+  }
+
+  function routePoints(start, end) {
+    if (end.x - start.x >= 30) {
+      const midX = Math.round((start.x + end.x) / 2 / 10) * 10;
+      return [start, { x: midX, y: start.y }, { x: midX, y: end.y }, end];
+    }
+    const outX = start.x + 20;
+    const inX = end.x - 20;
+    let midY = (start.y + end.y) / 2;
+    if (Math.abs(start.y - end.y) < 30) midY = Math.max(start.y, end.y) + 50;
+    return [start, { x: outX, y: start.y }, { x: outX, y: midY }, { x: inX, y: midY }, { x: inX, y: end.y }, end];
   }
 
   function drawPolyline(points, color, width, glow = 0) {
@@ -472,29 +521,41 @@
 
   function drawWire(wire) {
     const selected = state.selected && state.selected.kind === 'wire' && state.selected.wire === wire;
-    const high = Number(wire.voltage || 0) > 2.5;
-    drawPolyline(wirePoints(wire), selected ? '#ffce70' : high ? '#73e5b1' : '#697486',
-      selected ? 2.7 : high ? 2.4 : 1.8, selected ? 7 : high ? 8 : 0);
+    const voltage = Number(wire.voltage || 0);
+    const high = voltage > 2.5;
+    const level = Math.max(0, Math.min(1, voltage / 5));
+    const color = selected ? '#ffcc40' : `rgb(${Math.round(70 + 10 * level)} ${Math.round(92 + 138 * level)} ${Math.round(84 + 36 * level)})`;
+    drawPolyline(wirePoints(wire), color, selected ? 4.5 : 3, !selected && high ? 4 : 0);
     const points = wirePoints(wire);
     if (points) {
       ctx.beginPath();
-      ctx.arc(points[0].x, points[0].y, 2.7, 0, Math.PI * 2);
-      ctx.fillStyle = high ? '#9cf5c9' : '#929aaa';
+      ctx.arc(points[0].x, points[0].y, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = high ? '#50e678' : '#788291';
       ctx.fill();
       if (wire.probe) {
-        const middle = points[1];
+        const middle = pathMiddle(points);
+        const marker = { x: middle.x, y: middle.y - 16 };
+        const probeIndex = probeWires().indexOf(wire);
+        const color = PROBE_COLORS[probeIndex % PROBE_COLORS.length];
+        drawPolyline([middle, marker], color, 1.5);
         ctx.beginPath();
-        ctx.arc(middle.x + 5, middle.y + (points[2].y - middle.y) / 2, 6, 0, Math.PI * 2);
-        ctx.fillStyle = '#171b24';
+        ctx.arc(marker.x, marker.y, 12, 0, Math.PI * 2);
+        ctx.fillStyle = '#181b22';
         ctx.fill();
-        ctx.strokeStyle = PROBE_COLORS[probeWires().indexOf(wire) % PROBE_COLORS.length];
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = selected ? '#ffcc40' : color;
+        ctx.lineWidth = 2;
         ctx.stroke();
-        ctx.fillStyle = PROBE_COLORS[probeWires().indexOf(wire) % PROBE_COLORS.length];
-        ctx.font = '8px "DM Mono", monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('P', middle.x + 5, middle.y + (points[2].y - middle.y) / 2);
+        const probeSprite = sprites.get('probe');
+        if (probeSprite && probeSprite.complete && probeSprite.naturalWidth) {
+          ctx.save();
+          ctx.translate(marker.x, marker.y);
+          ctx.scale(.42, .42);
+          ctx.drawImage(getTintedSprite(probeSprite, color), -probeSprite.naturalWidth / 2, -probeSprite.naturalHeight / 2);
+          ctx.restore();
+        }
+        const source = partById(wire.from);
+        const target = partById(wire.to);
+        drawCanvasText(wire.probeName || `${source.name} > ${target.name}`, marker.x + 15, marker.y - 8, 12, color, 'left');
       }
     }
   }
@@ -504,43 +565,55 @@
     if (!source || !state.pointer) return;
     const start = pinPosition(source, TYPES[source.type].inputs);
     const cursor = worldPoint(state.pointer);
-    const midX = (start.x + cursor.x) / 2;
-    drawPolyline([start, { x: midX, y: start.y }, { x: midX, y: cursor.y }, cursor], '#ffce70', 2, 5);
+    drawPolyline(routePoints(start, cursor), '#ffcc40', 3);
   }
 
   function drawPart(part) {
     const info = TYPES[part.type];
+    const layout = SPRITE_LAYOUT[part.type];
+    const key = spriteKey(part);
+    const image = sprites.get(key);
+    const width = partWidth(part);
     const h = partHeight(part);
     const isSelected = state.selected && state.selected.kind === 'part' && state.selected.id === part.id;
-    ctx.save();
-    ctx.shadowColor = part.signal && info.output ? '#73e5b1' : 'transparent';
-    ctx.shadowBlur = part.signal && info.output ? 12 : 0;
-    roundedRect(part.x, part.y, 126, h, 8);
-    ctx.fillStyle = part.type === 'SWITCH' ? '#1b2929' : part.type === 'LED' && part.signal ? '#1d352b' : '#1b202a';
-    ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = isSelected ? '#ffce70' : part.signal && info.output ? '#64bd94' : '#3a4250';
-    ctx.lineWidth = isSelected ? 1.7 : 1;
-    roundedRect(part.x, part.y, 126, h, 8);
-    ctx.stroke();
-    ctx.fillStyle = '#202733';
-    ctx.beginPath();
-    ctx.arc(part.x + 21, part.y + h / 2, 11, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = part.signal && info.output ? '#82edb6' : part.type === 'NOT' ? '#ffce70' : '#bdc7d6';
-    ctx.font = '500 10px "DM Mono", monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(info.glyph, part.x + 21, part.y + h / 2);
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#e0e5ec';
-    ctx.font = '600 11px "DM Sans", sans-serif';
-    ctx.fillText(part.name.slice(0, 13), part.x + 39, part.y + h / 2 - 5);
-    ctx.fillStyle = '#818c9d';
-    ctx.font = '9px "DM Mono", monospace';
-    ctx.fillText(part.type === 'SWITCH' ? (part.value ? '1 · HIGH' : '0 · LOW') :
-      part.type === 'LED' ? (part.signal ? 'ON' : 'OFF') : part.type, part.x + 39, part.y + h / 2 + 10);
-    ctx.restore();
+    const hovered = !isSelected && state.pointer && hitPart(worldPoint(state.pointer)) === part;
+    if (isSelected) {
+      ctx.fillStyle = 'rgba(255,204,64,.09)';
+      ctx.strokeStyle = '#ffcc40';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(part.x - 6, part.y - 6, width + 12, h + 12);
+      ctx.strokeRect(part.x - 6, part.y - 6, width + 12, h + 12);
+    }
+    if (image && image.complete && image.naturalWidth) {
+      const tint = layout.tinted ? (isSelected ? '#ffcc40' : hovered ? '#ffffff' : '#d6dee8') : null;
+      ctx.drawImage(tint ? getTintedSprite(image, tint) : image, part.x, part.y, width, h);
+    }
+    drawCanvasText(part.name, part.x + width / 2, part.y - 10, 13, isSelected ? '#ffcc40' : '#969eab');
+
+    if (part.type === 'SWITCH') {
+      drawCanvasText(part.value ? '1' : '0', part.x + 18, part.y + h / 2 - 1, 20, part.value ? '#ffffff' : '#5a5a5a');
+    } else if (part.type === 'CLOCK' || part.type === 'DC' || part.type === 'SINE') {
+      const value = part.type === 'DC'
+        ? desktopValue(part.parameters.level, 'V')
+        : desktopValue(part.parameters.frequency, 'Hz');
+      drawCanvasText(value, part.x + width * .62, part.y + h * .42, 12, '#969eab', 'left');
+      drawCanvasText(desktopValue(part.outputVoltage, 'V'), part.x + width * .62, part.y + h * .42 + 16, 11, '#78c8ff', 'left');
+    } else if (part.type === 'DIVIDER' || part.type === 'RC') {
+      const values = part.type === 'RC'
+        ? `${desktopValue(part.parameters.resistance, 'Ω')}  ${desktopValue(part.parameters.capacitance, 'F')}   RC ${desktopValue(part.parameters.resistance * part.parameters.capacitance, 's')}`
+        : `R1 ${desktopValue(part.parameters.r1, 'Ω')}   R2 ${desktopValue(part.parameters.r2, 'Ω')}`;
+      drawCanvasText(values, part.x + width / 2, part.y + h + 12, 11, '#969eab');
+      drawCanvasText(desktopValue(part.outputVoltage, 'V'), part.x + width - 34, part.y - 2, 11, '#78c8ff', 'left');
+    } else if (part.type === 'LED') {
+      const center = { x: part.x + width - h / 2, y: part.y + h / 2 };
+      if (part.signal) {
+        ctx.beginPath();
+        ctx.arc(center.x, center.y, h * .9, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(80,230,120,.18)';
+        ctx.fill();
+      }
+      drawCanvasText(desktopValue(inputVoltage(part, 0), 'V'), center.x, part.y + h + 10, 11, '#78c8ff');
+    }
 
     for (let pin = 0; pin < info.inputs; pin++) drawPin(part, pin, false);
     if (info.output) drawPin(part, info.inputs, true);
@@ -548,27 +621,77 @@
 
   function drawPin(part, pin, output) {
     const position = pinPosition(part, pin);
-    const connected = output ? state.wires.some((wire) => wire.from === part.id) :
-      state.wires.some((wire) => wire.to === part.id && wire.pin === pin);
-    const hot = output ? part.signal : !!state.wireDraft;
+    const high = output ? part.signal : inputVoltage(part, pin) > 2.5;
     ctx.beginPath();
-    ctx.arc(position.x, position.y, state.wireDraft && !output ? 5 : 3.5, 0, Math.PI * 2);
-    ctx.fillStyle = hot ? '#73e5b1' : connected ? '#b7c0ce' : '#687385';
-    ctx.strokeStyle = '#11141b';
-    ctx.lineWidth = 1.4;
+    ctx.arc(position.x, position.y, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = high ? '#50e678' : '#788291';
     ctx.fill();
-    ctx.stroke();
   }
 
-  function roundedRect(x, y, width, height, radius) {
-    ctx.beginPath();
-    ctx.roundRect(x, y, width, height, radius);
+  function drawCanvasText(text, x, y, size, color, align = 'center') {
+    ctx.fillStyle = color;
+    ctx.font = `${size}px "DM Sans", sans-serif`;
+    ctx.textAlign = align;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y);
+  }
+
+  function desktopValue(value, unit = '') {
+    const scales = [[1e-12, 'p'], [1e-9, 'n'], [1e-6, 'u'], [1e-3, 'm'], [1, ''], [1e3, 'k'], [1e6, 'M'], [1e9, 'G']];
+    const magnitude = Math.abs(value);
+    let scale = scales[4];
+    if (magnitude > 0) for (const candidate of scales) if (magnitude >= candidate[0] * .9995) scale = candidate;
+    const amount = (value / scale[0]).toPrecision(3).replace(/(?:\.0+|(\.\d+?)0+)$/, '$1');
+    return `${amount}${scale[1]}${unit}`;
+  }
+
+  function getTintedSprite(image, tint) {
+    let cache = tintedSprites.get(image);
+    if (!cache) {
+      cache = new Map();
+      tintedSprites.set(image, cache);
+    }
+    if (!cache.has(tint)) {
+      const canvas = document.createElement('canvas');
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      const tintContext = canvas.getContext('2d');
+      tintContext.drawImage(image, 0, 0);
+      tintContext.globalCompositeOperation = 'source-in';
+      tintContext.fillStyle = tint;
+      tintContext.fillRect(0, 0, canvas.width, canvas.height);
+      cache.set(tint, canvas);
+    }
+    return cache.get(tint);
+  }
+
+  function pathMiddle(points) {
+    const lengths = [];
+    let total = 0;
+    for (let i = 1; i < points.length; i++) {
+      const length = Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
+      lengths.push(length);
+      total += length;
+    }
+    let walked = 0;
+    for (let i = 0; i < lengths.length; i++) {
+      const length = lengths[i];
+      if (walked + length >= total / 2 && length > 0) {
+        const amount = (total / 2 - walked) / length;
+        return {
+          x: points[i].x + (points[i + 1].x - points[i].x) * amount,
+          y: points[i].y + (points[i + 1].y - points[i].y) * amount
+        };
+      }
+      walked += length;
+    }
+    return points[0];
   }
 
   function hitPart(point) {
     for (let index = state.parts.length - 1; index >= 0; index--) {
       const part = state.parts[index];
-      if (point.x >= part.x && point.x <= part.x + 126 && point.y >= part.y && point.y <= part.y + partHeight(part)) return part;
+      if (point.x >= part.x && point.x <= part.x + partWidth(part) && point.y >= part.y && point.y <= part.y + partHeight(part)) return part;
     }
     return null;
   }
@@ -940,7 +1063,7 @@
     const minVoltage = Math.min(0, ...samples.map((sample) => sample.voltage));
     const maxVoltage = Math.max(5, ...samples.map((sample) => sample.voltage));
     const range = Math.max(5, maxVoltage - minVoltage);
-    waveformCtx.font = '9px "DM Mono", monospace';
+    waveformCtx.font = '11px "DM Sans", sans-serif';
     waveformCtx.textAlign = 'right';
     waveformCtx.textBaseline = 'middle';
     for (let tick = 0; tick <= 4; tick++) {
@@ -1094,7 +1217,7 @@
     const height = canvas.clientHeight;
     const minX = Math.min(...state.parts.map((part) => part.x)) - 35;
     const minY = Math.min(...state.parts.map((part) => part.y)) - 35;
-    const maxX = Math.max(...state.parts.map((part) => part.x + 126)) + 35;
+    const maxX = Math.max(...state.parts.map((part) => part.x + partWidth(part))) + 35;
     const maxY = Math.max(...state.parts.map((part) => part.y + partHeight(part))) + 35;
     state.zoom = Math.max(.45, Math.min(1.25, Math.min(width / (maxX - minX), height / (maxY - minY))));
     state.pan = {
@@ -1111,7 +1234,8 @@
       return false;
     }
     remember();
-    const part = addPart(state.pendingType, point.x - 63, point.y - partHeight({ type: state.pendingType }) / 2);
+    const part = addPart(state.pendingType, point.x - SPRITE_LAYOUT[state.pendingType].size[0] / 2,
+      point.y - SPRITE_LAYOUT[state.pendingType].size[1] / 2);
     playSound('place');
     state.selected = { kind: 'part', id: part.id };
     state.pendingType = null;
@@ -1845,6 +1969,7 @@
   state.speed = .001 * Math.pow(100000, Number($('#speed-slider').value) / 100);
   $('#speed-value').textContent = `×${state.speed.toFixed(2)}`;
   resizeCanvas();
+  document.fonts.ready.then(draw);
   refreshUndoButtons();
   requestAnimationFrame(frame);
 })();
