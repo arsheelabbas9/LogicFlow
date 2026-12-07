@@ -1,0 +1,10 @@
+LOGICFLOW 2
+# Proposal 1.7: 10 V into a 1k / 1k divider gives 5 V. Try R2 = 330 to drop below the 2.5 V threshold.
+NAME Divider
+PART DC V1 60 80 10
+PART DIVIDER Div 220 100 1000 1000
+PART LED Lamp 460 102
+WIRE V1 Div 0
+WIRE Div Lamp 0
+PROBE Div Lamp 0
+END

@@ -1,0 +1,24 @@
+LOGICFLOW
+# Full adder: two half adders and an OR
+NAME FullAdder
+PART INPUT A
+PART INPUT B
+PART INPUT Cin
+PART XOR AxorB
+PART XOR Sum
+PART AND AandB
+PART AND XandC
+PART OR Cout
+WIRE A AxorB 0
+WIRE B AxorB 1
+WIRE AxorB Sum 0
+WIRE Cin Sum 1
+WIRE A AandB 0
+WIRE B AandB 1
+WIRE AxorB XandC 0
+WIRE Cin XandC 1
+WIRE AandB Cout 0
+WIRE XandC Cout 1
+OUTPUT Sum
+OUTPUT Cout
+END
