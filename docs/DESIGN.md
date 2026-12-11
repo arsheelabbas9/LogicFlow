@@ -7,7 +7,7 @@ on its own (`tests/model_tests.cpp`) and the GUI could be replaced without touch
 ## Class diagram
 
 `LogicFlow_UML.drawio` (open at https://app.diagrams.net, File > Open) shows all 46 classes with their real
-attributes and methods, generated from the headers. Colours: blue = Arsheel (A), green = Hatim (B), orange = Rushan (C).
+attributes and methods, generated from the headers. The diagram is black and white, and every line is labelled with its relationship.
 Arrows: hollow triangle = inheritance, dashed hollow triangle = realisation, filled diamond = composition,
 hollow diamond = aggregation, open arrow = association, dashed open arrow = dependency.
 

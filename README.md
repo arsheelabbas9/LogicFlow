@@ -83,13 +83,13 @@ docs/        LogicFlow_UML.drawio (class diagram, open at app.diagrams.net) and 
 
 ## Work breakdown
 
-Every class names its author in its .h and .cpp files; `docs/LogicFlow_UML.drawio` colours each class by author.
+Every class names its author in its .h and .cpp files; the table below lists them by member.
 
 | Member | Classes | Lines |
 |--------|---------|-------|
-| A - Arsheel Abbas (blue) | Constants, Pin, Component, InputSwitch, OutputLed, VoltageSource, VoltageDivider, Wire, Circuit, ComponentFactory, PartInfo, CircuitFile, CircuitHistory, CircuitDocument | about 2,800 |
-| B - Hatim Shabbir (green) | LogicGate, AndGate, OrGate, NotGate, XorGate, NandGate, NorGate, XnorGate, TruthTableGenerator, LogicFlowApp, ComponentView, SwitchView, LedView, SourceView, AnalogView, ViewFactory, PinSpot, SpriteLibrary, SpriteInfo, PalettePanel, TruthTableWindow | about 2,700 |
-| C - Rushan Ali (orange) | RCFilter, WireObserver, Probe, SimulationEngine, CircuitCanvas, WaveformPanel, PropertiesPanel, SoundPlayer, UiStyle, DrawHelper, ValueFormatter | about 2,700 |
+| A - Arsheel Abbas | Constants, Pin, Component, InputSwitch, OutputLed, VoltageSource, VoltageDivider, Wire, Circuit, ComponentFactory, PartInfo, CircuitFile, CircuitHistory, CircuitDocument | about 2,800 |
+| B - Hatim Shabbir | LogicGate, AndGate, OrGate, NotGate, XorGate, NandGate, NorGate, XnorGate, TruthTableGenerator, LogicFlowApp, ComponentView, SwitchView, LedView, SourceView, AnalogView, ViewFactory, PinSpot, SpriteLibrary, SpriteInfo, PalettePanel, TruthTableWindow | about 2,700 |
+| C - Rushan Ali | RCFilter, WireObserver, Probe, SimulationEngine, CircuitCanvas, WaveformPanel, PropertiesPanel, SoundPlayer, UiStyle, DrawHelper, ValueFormatter | about 2,700 |
 
 `main.cpp`: A and C (as in proposal row 14). Tests: each test function names its author.
 
